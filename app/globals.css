@@ -1,26 +1,401 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root{
+  --bg:#182243;
+  --ring:#2c355f;
+  --paper:#ece7ff;
+  --card:#f3f0ff;
+  --ink:#1b2448;
+  --shadow:0 18px 40px rgba(10,12,28,.45);
+  --radius:18px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*{box-sizing:border-box}
+
+html,body{
+  height:100%;
+  margin:0;
+  background: radial-gradient(1200px 1200px at 50% 20%, #1d2952 0%, #182243 35%, #131a35 100%);
+  color:#e9ecff;
+  font-family:"Albert Sans",sans-serif;
+  scroll-behavior: smooth;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Achtergrondringen */
+.rings{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(closest-side, transparent 0 22%, rgba(17,25,56,.55) 23% 24%, transparent 25% 100%),
+    radial-gradient(closest-side, transparent 0 46%, rgba(17,25,56,.45) 47% 48%, transparent 49% 100%),
+    radial-gradient(closest-side, transparent 0 72%, rgba(17,25,56,.35) 73% 74%, transparent 75% 100%);
+  background-position:center 120px;
+  background-repeat:no-repeat;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Navigatie */
+.nav{
+  position:fixed;
+  top:18px; left:0; right:0;
+  display:flex; justify-content:center; gap:28px;
+  font-weight:600; font-size:15px;
+  z-index:10;
+}
+.nav a{
+  color:#dfe6ff; text-decoration:none; opacity:.85;
+}
+.nav a:hover{opacity:1}
+.nav a.active{
+  position:relative; opacity:1;
+}
+.nav a.active::after{
+  content:"";
+  position:absolute; left:0; right:0; bottom:-6px;
+  height:2px; background:#dfe6ff; border-radius:2px;
+}
+
+/* Layout */
+.wrap{
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:110px 24px 140px;
+}
+
+/* Stack van 'papieren' */
+.stack{
+  position:relative;
+  width:min(780px, 92vw);
+  height:470px;
+}
+.sheet{
+  position:absolute; inset:0;
+  background:var(--paper);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  opacity:.95;
+}
+.sheet.s1{ transform:rotate(-13deg) translateY(28px) scale(.94); }
+.sheet.s2{ transform:rotate(-7deg)  translateY(16px) scale(.96); }
+.sheet.s3{ transform:rotate(-3deg)  translateY(6px)  scale(.98); }
+.sheet.s4{ transform:rotate(3deg)   translateY(10px) scale(.985);}
+.sheet.s5{ transform:rotate(9deg)   translateY(18px) scale(.965);}
+.sheet.s6{ transform:rotate(15deg)  translateY(30px) scale(.94); }
+
+.sheet-photo img {
+  height: 280px;
+  width: 100%;
+  object-fit: cover;
+  border: 4px solid #8dc5d1;
+  object-position: center top;
+  border-radius: 22px;
+  display: block;
+  background: rgba(141,197,209,.08);
+}
+/* Hoofdkaart */
+.card{
+  position:absolute; inset:0;
+  background:var(--card);
+  border-radius:20px;
+  box-shadow:var(--shadow), inset 0 0 0 1px rgba(0,0,0,.04);
+  display:flex; flex-direction:column;
+  padding:44px 56px 56px;
+  color:var(--ink);
+}
+.card h1{
+  font-size:42px;
+  margin:6px 0 16px;
+  font-weight:800;
+}
+.pill{
+  font-size:16px;
+  font-weight:600;
+  margin-bottom:12px;
+}
+.lead{
+  font-size:18px;
+  line-height:1.6;
+  max-width:640px;
+}
+.more{
+  margin-top:22px;
+  color:var(--ink);
+  text-decoration:none;
+  font-weight:600;
+}
+.more:hover{ text-decoration:underline; }
+
+/* Swipe */
+.swipe{
+  position:fixed;
+  bottom:24px; left:0; right:0;
+  text-align:center;
+  font-size:14px;
+  color:#dfe6ff;
+  opacity:.85;
+}
+.arrow{
+  font-size:24px;
+  animation:updown 1.6s infinite ease-in-out;
+}
+@keyframes updown{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+
+/* ---------------- Uitklapbare About-me kaart ---------------- */
+.sheet.s4.expand {
+  position: absolute;          
+  inset: 0;                   
+  transform-origin: center center;
+  transform: scale(1.35) rotate(0deg);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 28px 80px rgba(10,12,28,.55);
+  z-index: 999;
+  transition:
+    transform 0.8s cubic-bezier(.22, .8, .2, 1),
+    box-shadow 0.8s,
+    border-radius 0.8s,
+    background-color 0.8s;
+}
+
+/* Donkere achtergrond */
+.backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(10,12,28,.55);
+  backdrop-filter: blur(1.5px);
+  opacity: 0;
+  transition: opacity .3s ease;
+  z-index: 998;
+}
+.backdrop.show{ opacity: 1; }
+
+/* Inhoud op het vergrote blaadje */
+.sheet-content{
+  position: absolute;
+  inset: 0;
+  padding: 32px 36px;
+  overflow: auto;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity .35s ease .15s;
+}
+.sheet-content.show{ opacity: 1; }
+
+.sheet-content h2{
+  font-size: 30px;
+  margin: 0 0 14px;
+  font-weight: 800;
+}
+.sheet-grid{
+  display: grid;
+  grid-template-columns: 1.2fr .9fr;
+  gap: 24px;
+}
+.sheet-text p{ font-size: 15px; line-height: 1.55; }
+.sheet-photo .photo-placeholder{
+  height: 260px;
+  border: 4px solid #8dc5d1;
+  border-radius: 22px;
+  display: grid; place-items: center;
+  background: rgba(141,197,209,.08);
+  color:#182243; font-weight:700;
+}
+
+/* Sluitknop */
+.sheet-close{
+  position: absolute;
+  top: 14px; right: 14px;
+  border: 0;
+  background: rgba(24,34,67,.08);
+  color: var(--ink);
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 18px;
+}
+.sheet-close:hover{ background: rgba(24,34,67,.14); }
+
+@media (max-width: 900px){
+  .sheet-grid{ grid-template-columns: 1fr; }
+  .sheet-photo .photo-placeholder{ height: 200px; }
+}
+
+body.lock{ overflow:hidden; }
+
+@media (prefers-reduced-motion: reduce){
+  .sheet.s4.expand{ transition: none; transform: translate(-50%, -50%) scale(1); }
+  .sheet-content{ transition: none; }
+}
+
+.projects-section {
+  min-height: 100vh;
+  padding: 100px 24px;
+  background: #141b38;
+  color: #e9ecff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.projects-section h2 {
+  font-size: 32px;
+  margin-bottom: 32px;
+  font-weight: 800;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  width: min(900px, 90%);
+}
+
+.project-card {
+  background: rgba(236, 231, 255, 0.1);
+  border-radius: 14px;
+  padding: 80px 20px;
+  text-align: center;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  transition: transform .25s ease;
+}
+.project-card:hover { transform: translateY(-4px); }
+
+.nav a.active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 2px;
+  background: #dfe6ff;
+  border-radius: 2px;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px;
+  margin: 60px auto;
+  max-width: 900px;
+  padding: 0 20px;
+}
+
+/* Kaart als flex column -> knop netjes onder */
+.project-card {
+  background: rgba(236, 231, 255, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  color: #dfe6ff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 16px 20px;  
+  gap: 10px;              
+}
+
+.project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Afbeelding in de kaart, met rustige framing */
+.project-card img {
+  width: 90%;
+  height: 180px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;                 
+  display: block;
+  margin: 20px auto 10px auto;         
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 8px; 
+  z-index: 1;                      
+}
+
+.project-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 6px 0 8px;
+  color: #e9ecff;
+  z-index: 1;
+}
+
+.project-card p {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #cfd6ee;
+  flex-grow: 1;  
+  z-index: 1;                      
+}
+
+/* Knop onderaan de kaart */
+.project-btn {
+  margin-top: auto;                    
+  display: inline-block;
+  background: #8dc5d1;
+  color: #182243;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+.project-btn:hover {
+  background: #a7d6e0;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+}
+
+.project-btn:focus-visible {
+  outline: 2px solid #30e0ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(48,224,255,0.25);
+}
+
+/* Social icon sectie rechtsonderin kaart */
+.socials {
+  position: absolute;
+  bottom: 25px;
+  right: 28px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.socials a {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  opacity: 0.85;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.socials a:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.socials img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Donkerblauwe tint passend bij je palette */
+  filter: brightness(0) saturate(100%) invert(13%) sepia(28%) saturate(900%) hue-rotate(191deg) brightness(85%) contrast(94%);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.socials a:hover img {
+  /* Iets lichtere blauw bij hover */
+  filter: brightness(0) saturate(100%) invert(28%) sepia(20%) saturate(950%) hue-rotate(186deg) brightness(95%) contrast(94%);
+  transform: translateY(-2px);
 }
